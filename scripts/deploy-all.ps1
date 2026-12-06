@@ -1,5 +1,7 @@
+# "Carno2d", "Gas2d", "Maxwell", "Mech2d", "Waves1d", "Waves2d"
+
 $projects = @(
-    "Waves2d"
+    "Carno2d", "Gas2d", "Maxwell", "Mech2d", "Waves1d", "Waves2d"
    
 )
 

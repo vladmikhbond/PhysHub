@@ -1,11 +1,22 @@
-﻿
-:root {
-    --canvas-width: 800px;
-    --canvas-height: 600px;
-    --element-height: 50px;
+﻿:root {
+    --canvas-width: 600px;
+    --canvas-height: 550px;
+    --element-height: 44px;
 }
 
 /* <!------------------ top panel ----------------> */
+.flex-cestion {
+    display: flex; 
+    width: var(--canvas-width); 
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.emoji-font {
+   font-size: 26px; 
+   padding: 0;
+}
+
 input[type="text"],
 select,
 button {
@@ -19,6 +30,7 @@ select,
 button {
     background-color: rgb(42, 111, 113);
     padding-top: 8px;
+    width: 80px;
 }
 
 input[type="checkbox"] {
@@ -26,21 +38,19 @@ input[type="checkbox"] {
 }
 
 input[type="text"] {
-    width: calc(var(--canvas-width) - 320px);
+    width: calc(var(--canvas-width) - 260px);
     padding: 10px;
     text-align: center;
 }
 
 input[type="range"] {
-     width: calc((var(--canvas-width) - 310px) / 2);
+     width: calc((var(--canvas-width) - 350px) / 2);
 }
 
-label {
-    margin-right: 30px;
-}
 select {
     width: 120px;
     color: white;
+    padding-top: 4px;
 }
 
 #helpButton {
@@ -52,24 +62,6 @@ select {
     font-size: large;
 }
 
-#info2 {
-    margin-left: 50px;
-    font-size: small;
-}
-
-label {
-    display: inline;
-}
-
-section {
-    margin-bottom: 6px;
-}
-
-#processArea {
-    width: var(--canvas-width);
-    height: 200px;
-    font-size: 15px;
-}
 /* <!------------------ canvases ----------------> */
 
 .canvas-frame {
@@ -79,6 +71,7 @@ section {
     border-color: lightgray;
     border-width: 1px;
     border-style: solid;
+    margin-bottom: 8px;
 } 
 
 #canvas,
@@ -96,10 +89,6 @@ section {
 }
 
 /* <!------------------ bottom panel ----------------> */
-.bottom-panel {
-   margin-top: 8px;
-
-} 
 
 .scene-select {
     display: inline; 
@@ -126,4 +115,13 @@ p {
     font-size: large;
     background-color:aliceblue;
     margin: 1px;
+}
+
+/*  -------------------- Special part ------------------- */
+
+#processArea {
+    width: var(--canvas-width);
+    height: 200px;
+    font-size: 15px;
+    margin: 0;
 }
