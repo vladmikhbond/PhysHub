@@ -922,7 +922,7 @@ var View = class {
     this.ctx2 = doc.canvas2.getContext("2d");
   }
   //#region Canvas1  
-  draw1() {
+  draw() {
     const ctx = this.ctx;
     const space2 = this.space;
     ctx.clearRect(0, 0, doc.canvas.width, doc.canvas.height);
@@ -1207,7 +1207,7 @@ var Process = class {
     this.space = controller2.space;
     this.view = this.controller.view;
     this.plunger = this.space.plunger;
-    this.view.draw1();
+    this.view.draw();
     this.view.draw2();
   }
   //#region common
@@ -1870,7 +1870,7 @@ var Controller = class {
     this.addDataHandlers();
     this.addProcessHandlers();
     this.changeSpaceSize();
-    view2.draw1();
+    view2.draw();
     view2.draw2();
   }
   addProcessHandlers() {
@@ -1881,7 +1881,7 @@ var Controller = class {
       this.interpreter.process.procState = 0 /* Pause */;
       this.time = 0;
       this.view.showTimeAndInfo(0);
-      this.view.draw1();
+      this.view.draw();
     });
     execButton.addEventListener("click", () => {
       doc.canvas.focus();
@@ -1951,7 +1951,7 @@ var Controller = class {
       const proc = [1, 2, 5, 10, 25, 50, 100];
       let value = +e.target.value;
       this.view.viz = 100 / proc[value];
-      this.view.draw1();
+      this.view.draw();
       document.getElementById("visPercentage").innerHTML = proc[value] + "%";
     });
     document.getElementById("speedRange").addEventListener("change", (e) => {
@@ -1982,7 +1982,7 @@ var Controller = class {
           this.interpreter.process.procState = 1 /* Run */;
           setTimeout(() => {
             this.interpreter.process.procState = 0 /* Pause */;
-            this.view.draw1();
+            this.view.draw();
             this.view.showTimeAndInfo(this.time);
           }, 10);
           break;
@@ -1995,7 +1995,7 @@ var Controller = class {
         case "f":
           if (this.space.plunger) {
             this.space.plunger.fixed = !this.space.plunger.fixed;
-            this.view.draw1();
+            this.view.draw();
           }
           break;
       }
@@ -2019,112 +2019,52 @@ var Controller = class {
   setCurrentModelWithJson(jsonStr) {
     processArea2.value = JSON.parse(jsonStr);
   }
-
-///////////////////////////////////////////////////////////////////////
-
-  addDataHandlers() 
-  {
-    const KEY_PREFIX = "carno2d.";
+  addDataHandlers() {
     const sceneSelect = document.getElementById("sceneSelect");
     const sceneName = document.getElementById("sceneName");
     const saveSceneButton = document.getElementById("saveSceneButton");
     const removeSceneButton = document.getElementById("removeSceneButton");
-
-    const getCsrfToken = () => {
-      const cookie = document.cookie
-        .split("; ")
-        .find((item) => item.startsWith("csrf_token="));
-      return cookie ? decodeURIComponent(cookie.slice("csrf_token=".length)) : "";
-    };
-
-    // Наповнює список сцен і завантажує першу сцену
-    fillOptions().then(s => {
-      if (sceneSelect.children.length)
-        sceneSelect.dispatchEvent(new Event("change"));
-    });
-
-    // Зберегти сцену в базі даних
-    //
-    saveSceneButton.addEventListener("click", async () => {
-      try {
-        const val = this.getCurrentModelAsJson();                                  ////
-        const key = KEY_PREFIX + sceneName.value;
-        const putResponse = await fetch(`/data/${key}`, {
-          method: "PUT",
-          headers: {
-            "X-CSRF-Token": getCsrfToken(),
-            "Content-Type": "application/json",
-          },
-          body: val,
-        });
-
-        if (putResponse.ok) {
-          await fillOptions();
-        }
-      } catch (error) {
-        console.error(error.message);
-      }
-    });
-    
-    // Завантажити сцену з бази даних
-    //
-    sceneSelect.addEventListener("change", async () => {
-      let key = KEY_PREFIX + sceneSelect.selectedOptions[0].value;
-      try {
-        const dataResponse = await fetch(`/data/${key}`);
-
-        if (dataResponse.ok) {
-          const keyValueObject = await dataResponse.json();
-          this.setCurrentModelWithJson(JSON.stringify(keyValueObject.value));
-        }
-      } catch (error) {
-        console.error(error.message);
-      } 
-    });
-
-    // Видалити сцену з бази даних
-    //     
-    removeSceneButton.addEventListener("click", async () => {
-
-      const key = KEY_PREFIX + sceneName.value;
-      try {
-        //
-        const delResponse = await fetch(`/data/${key}`, {
-          method: "DELETE",
-          headers: { "X-CSRF-Token": getCsrfToken() },
-        });
-
-        if (delResponse.ok) { 
-          await fillOptions();
-        }
-      } catch (error) {
-        console.error(error.message);
-      }
-    });
-
-    // Наповнює список сцен
-    async function fillOptions() {
-      let json;
-      try {
-        const dataResponse = await fetch(`/data/keys/${KEY_PREFIX}`);
-        json = await dataResponse.json();
-      } catch (error) {
-        console.error(error.message);
-      } 
-      if (json) {
-        sceneSelect.innerHTML = "";        
-        json.keys.forEach((key) => {
-          const option = document.createElement("option");
-          option.value = key;
-          option.textContent = key;
-          sceneSelect.appendChild(option);
-        });
-      }        
+    function fillSavedSelect() {
+      const keys = Object.keys(localStorage);
+      keys.sort();
+      sceneSelect.innerHTML = "";
+      keys.forEach((key) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = key;
+        sceneSelect.appendChild(option);
+      });
     }
+    saveSceneButton.addEventListener("click", () => {
+      if (!sceneName.value)
+        return;
+      const script = this.getCurrentModelAsJson();
+      localStorage.setItem(sceneName.value, script);
+      fillSavedSelect();
+    });
+    sceneSelect.addEventListener("click", () => {
+      let key = sceneSelect.selectedOptions[0].value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        this.setCurrentModelWithJson(val);
+      } else {
+        alert("No script");
+      }
+    });
+    removeSceneButton.addEventListener("click", () => {
+      let key = sceneName.value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        localStorage.removeItem(key);
+        fillSavedSelect();
+        if (sceneSelect.options.length > 0) {
+          sceneSelect.dispatchEvent(new Event("change"));
+        }
+      }
+    });
+    fillSavedSelect();
+    this.view.draw();
   }
-
-///////////////////////////////////////////////////////////////////////
-
   step() {
     this.time++;
     this.space.step();
@@ -2133,7 +2073,7 @@ var Controller = class {
       this.space.measure();
       this.view.draw2();
     }
-    this.view.draw1();
+    this.view.draw();
   }
 };
 
@@ -2142,6 +2082,9 @@ var ps = getParams("sizeParams");
 var space = new Space(ps.w, ps.h);
 var view = new View(space);
 var controller = new Controller(space, view);
-export {
-  controller
-};
+var KEY_PREFIX = "carno2d.";
+// export {
+//   KEY_PREFIX,
+//   controller
+// };
+

@@ -529,7 +529,7 @@ function sceneToJson(space) {
       r2: bar.r2,
       c2: bar.c2
     })),
-    paramsValue: document.getElementById("spaceParams").value
+    paramsValue: document.getElementById("infoParams").value
   };
   return JSON.stringify(scene2, null, 2);
 }
@@ -569,7 +569,7 @@ function restoreSceneFromJson(json, space) {
     receiver.energy = receiverData.energy;
     space.addReceiver(receiver);
   }
-  document.getElementById("spaceParams").value = scene2.paramsValue;
+  document.getElementById("infoParams").value = scene2.paramsValue;
 }
 
 // src/controller/controller.ts
@@ -632,16 +632,45 @@ var Controller = class {
     const sceneName = document.getElementById("sceneName");
     const saveSceneButton = document.getElementById("saveSceneButton");
     const removeSceneButton = document.getElementById("removeSceneButton");
-    const areaEl = document.getElementById("savedSceneText");
+    function fillSavedSelect() {
+      const keys = Object.keys(localStorage);
+      keys.sort();
+      sceneSelect.innerHTML = "";
+      keys.forEach((key) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = key;
+        sceneSelect.appendChild(option);
+      });
+    }
     saveSceneButton.addEventListener("click", () => {
-      areaEl.value = sceneToJson(this.space);
-    });
-    removeSceneButton.addEventListener("click", () => {
-      areaEl.value = "";
+      if (!sceneName.value)
+        return;
+      const script = this.getCurrentModelAsJson();
+      localStorage.setItem(sceneName.value, script);
+      fillSavedSelect();
     });
     sceneSelect.addEventListener("click", () => {
-      this.setCurrentModelWithJson(areaEl.value);
+      let key = sceneSelect.selectedOptions[0].value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        this.setCurrentModelWithJson(val);
+      } else {
+        alert("No script");
+      }
     });
+    removeSceneButton.addEventListener("click", () => {
+      let key = sceneName.value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        localStorage.removeItem(key);
+        fillSavedSelect();
+        if (sceneSelect.options.length > 0) {
+          sceneSelect.dispatchEvent(new Event("change"));
+        }
+      }
+    });
+    fillSavedSelect();
   }
   //#region other listeners
   addOtherListeners() {
@@ -851,5 +880,10 @@ var Controller = class {
 };
 
 // src/main.ts
-new Controller();
+var controller = new Controller();
+var KEY_PREFIX = "waves2d.";
+export {
+  KEY_PREFIX,
+  controller
+};
 //# sourceMappingURL=main.js.map

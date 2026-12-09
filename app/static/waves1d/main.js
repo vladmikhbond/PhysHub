@@ -237,7 +237,7 @@ var View = class {
     this.canvas = document.getElementById("canvas");
     this.ctx = this.canvas.getContext("2d");
     this.backgroundPrepare();
-    this.show();
+    this.draw();
   }
   get is_velo_visible() {
     const stateElem = document.getElementById("v_range");
@@ -268,7 +268,7 @@ var View = class {
     ctx.strokeStyle = "black";
     ctx.strokeRect(0, 0, this.canvas.width, this.canvas.height);
   }
-  show() {
+  draw() {
     const end = 2 * this.space.margin + this.space.size;
     const b = this.canvas.height / 2;
     const ctx = this.ctx;
@@ -528,14 +528,14 @@ var Controller = class {
         } else {
           this.space.calm();
         }
-        this.view.show();
+        this.view.draw();
       }
     });
     document.getElementById("canvas").addEventListener("mousedown", (e) => {
       const x = e.offsetX;
       if (e.button == 2) {
         this.space.deleteAt(x);
-        this.view.show();
+        this.view.draw();
         return;
       }
       const ps2 = getParams("oscilParams");
@@ -561,15 +561,15 @@ var Controller = class {
           this.space.deleteAt(x);
           break;
       }
-      this.view.show();
+      this.view.draw();
     });
     document.getElementById("s_range").addEventListener("change", (e) => {
       scale.shift = +e.target.value;
-      this.view.show();
+      this.view.draw();
     });
     document.getElementById("v_range").addEventListener("change", (e) => {
       scale.velo = +e.target.value;
-      this.view.show();
+      this.view.draw();
     });
     document.getElementById("mode").addEventListener("change", (e) => {
       let infoParams = document.getElementById("infoParams").style;
@@ -601,37 +601,54 @@ var Controller = class {
     restoreSceneFromJson(jsonStr, this.space);
     this.stop();
     this.space.time = 0;
-    this.view.show();
+    this.view.draw();
   }
   addDataHandlers() {
     const sceneSelect = document.getElementById("sceneSelect");
     const sceneName = document.getElementById("sceneName");
     const saveSceneButton = document.getElementById("saveSceneButton");
     const removeSceneButton = document.getElementById("removeSceneButton");
-    const areaEl = document.getElementById("savedSceneText");
+    function fillSavedSelect() {
+      const keys = Object.keys(localStorage);
+      keys.sort();
+      sceneSelect.innerHTML = "";
+      keys.forEach((key) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = key;
+        sceneSelect.appendChild(option);
+      });
+    }
     saveSceneButton.addEventListener("click", () => {
-      areaEl.value = sceneToJson(this.space);
-    });
-    removeSceneButton.addEventListener("click", () => {
-      areaEl.value = "";
+      if (!sceneName.value)
+        return;
+      const script = this.getCurrentModelAsJson();
+      localStorage.setItem(sceneName.value, script);
+      fillSavedSelect();
     });
     sceneSelect.addEventListener("click", () => {
-      this.setCurrentModelWithJson(areaEl.value);
+      let key = sceneSelect.selectedOptions[0].value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        this.setCurrentModelWithJson(val);
+      } else {
+        alert("No script");
+      }
     });
+    removeSceneButton.addEventListener("click", () => {
+      let key = sceneName.value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        localStorage.removeItem(key);
+        fillSavedSelect();
+        if (sceneSelect.options.length > 0) {
+          sceneSelect.dispatchEvent(new Event("change"));
+        }
+      }
+    });
+    fillSavedSelect();
+    this.view.draw();
   }
-  // addDataHandlers() 
-  // {
-  //     const areaEl = <HTMLTextAreaElement>document.getElementById("savedSceneText"); 
-  //     document.getElementById("saveSceneButton")!.addEventListener("click", () => {
-  //         areaEl.value = sceneToJson(this.space);
-  //     });
-  //     document.getElementById("loadSceneButton")!.addEventListener("click", () => {
-  //         restoreSceneFromJson(areaEl.value, this.space);
-  //         this.stop();
-  //         this.space.time = 0;
-  //         this.view.show();
-  //     });
-  // }
   // ---------------- Props -------------------
   get mode() {
     switch (modeElement.value) {
@@ -652,7 +669,7 @@ var Controller = class {
   // ------------------- Time methods -------------------
   step() {
     this.space.step();
-    this.view.show();
+    this.view.draw();
     if (this.space.time % 10 === 0) {
       this.view.showTimeAndEnergy();
     }
@@ -675,6 +692,11 @@ var Controller = class {
 var ps = getParams("infoParams");
 var space = new Space(ps.w, ps.ma, ps.k, ps.loss);
 var view = new View(space);
-new Controller(space, view, ps.h);
-view.show();
+var controller = new Controller(space, view, ps.h);
+var KEY_PREFIX = "wavrs1d.";
+view.draw();
+export {
+  KEY_PREFIX,
+  controller
+};
 //# sourceMappingURL=main.js.map

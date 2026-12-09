@@ -326,10 +326,10 @@ var Handler = class {
   view;
   space;
   controller;
-  constructor(controller) {
-    this.controller = controller;
-    this.space = controller.space;
-    this.view = controller.view;
+  constructor(controller2) {
+    this.controller = controller2;
+    this.space = controller2.space;
+    this.view = controller2.view;
   }
   mousedown(e) {
     this.currentX = e.offsetX;
@@ -953,27 +953,7 @@ var Controller = class {
     const sceneName = document.getElementById("sceneName");
     const saveSceneButton = document.getElementById("saveSceneButton");
     const removeSceneButton = document.getElementById("removeSceneButton");
-    fillSavedSelectOptions();
-    saveSceneButton.addEventListener("click", () => {
-      let key = sceneName.value;
-      const val = this.getCurrentModelAsJson();
-      localStorage.setItem(key, val);
-      fillSavedSelectOptions();
-    });
-    sceneSelect.addEventListener("change", () => {
-      let key = sceneSelect.selectedOptions[0].value;
-      this.restoreSpace(key, localStorage);
-      sceneSelect.selectedIndex = -1;
-    });
-    removeSceneButton.addEventListener("click", () => {
-      let key = sceneName.value;
-      const val = localStorage.getItem(key);
-      if (val) {
-        localStorage.removeItem(key);
-        fillSavedSelectOptions();
-      }
-    });
-    function fillSavedSelectOptions() {
+    function fillSavedSelect() {
       const keys = Object.keys(localStorage);
       keys.sort();
       sceneSelect.innerHTML = "";
@@ -984,6 +964,35 @@ var Controller = class {
         sceneSelect.appendChild(option);
       });
     }
+    saveSceneButton.addEventListener("click", () => {
+      if (!sceneName.value)
+        return;
+      const script = this.getCurrentModelAsJson();
+      localStorage.setItem(sceneName.value, script);
+      fillSavedSelect();
+    });
+    sceneSelect.addEventListener("click", () => {
+      let key = sceneSelect.selectedOptions[0].value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        this.setCurrentModelWithJson(val);
+      } else {
+        alert("No script");
+      }
+    });
+    removeSceneButton.addEventListener("click", () => {
+      let key = sceneName.value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        localStorage.removeItem(key);
+        fillSavedSelect();
+        if (sceneSelect.options.length > 0) {
+          sceneSelect.dispatchEvent(new Event("change"));
+        }
+      }
+    });
+    fillSavedSelect();
+    this.view.draw();
   }
   //#region step-stop-run
   timestamp = Date.now();
@@ -1204,6 +1213,11 @@ function rayCount(ch) {
 // src/main.ts
 var space = new Space();
 var view = new View(space);
-new Controller(space, view);
+var controller = new Controller(space, view);
+var KEY_PREFIX = "carno2d.";
 view.draw();
+export {
+  KEY_PREFIX,
+  controller
+};
 //# sourceMappingURL=main.js.map

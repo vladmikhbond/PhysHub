@@ -1291,10 +1291,10 @@ var Handler = class {
   view;
   space;
   controller;
-  constructor(controller) {
-    this.controller = controller;
-    this.space = controller.space;
-    this.view = controller.view;
+  constructor(controller2) {
+    this.controller = controller2;
+    this.space = controller2.space;
+    this.view = controller2.view;
   }
   mousedown(e) {
     this.currentX = e.offsetX;
@@ -1785,16 +1785,46 @@ var Controller = class {
     const sceneName = document.getElementById("sceneName");
     const saveSceneButton = document.getElementById("saveSceneButton");
     const removeSceneButton = document.getElementById("removeSceneButton");
-    const areaEl = document.getElementById("savedSceneText");
+    function fillSavedSelect() {
+      const keys = Object.keys(localStorage);
+      keys.sort();
+      sceneSelect.innerHTML = "";
+      keys.forEach((key) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = key;
+        sceneSelect.appendChild(option);
+      });
+    }
     saveSceneButton.addEventListener("click", () => {
-      areaEl.value = new Repo(this.space).serialize();
-    });
-    removeSceneButton.addEventListener("click", () => {
-      areaEl.value = "";
+      if (!sceneName.value)
+        return;
+      const script = this.getCurrentModelAsJson();
+      localStorage.setItem(sceneName.value, script);
+      fillSavedSelect();
     });
     sceneSelect.addEventListener("click", () => {
-      this.setCurrentModelWithJson(areaEl.value);
+      let key = sceneSelect.selectedOptions[0].value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        this.setCurrentModelWithJson(val);
+      } else {
+        alert("No script");
+      }
     });
+    removeSceneButton.addEventListener("click", () => {
+      let key = sceneName.value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        localStorage.removeItem(key);
+        fillSavedSelect();
+        if (sceneSelect.options.length > 0) {
+          sceneSelect.dispatchEvent(new Event("change"));
+        }
+      }
+    });
+    fillSavedSelect();
+    this.view.draw();
   }
   switchHandlers(handler) {
     doc.canvas.onmousedown = (e) => handler.mousedown(e);
@@ -1832,6 +1862,11 @@ var Controller = class {
 // src/main.ts
 var space = new Space(600, 800);
 var view = new View(space);
-new Controller(space, view);
 view.draw();
-//# sourceMappingURL=main.js.map
+var controller = new Controller(space, view);
+var KEY_PREFIX = "gas2d.";
+// export {
+//   KEY_PREFIX,
+//   controller
+// };
+

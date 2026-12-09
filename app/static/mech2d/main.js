@@ -462,7 +462,7 @@ var View = class {
     const ctx2 = doc.canvas2.getContext("2d");
     ctx2.clearRect(0, 0, doc.canvas2.width, doc.canvas2.height);
   }
-  drawAll(lineWidth = 0.5) {
+  draw(lineWidth = 0.5) {
     if (this.prettyMode)
       return this.drawPretty();
     const ctx = doc.canvas.getContext("2d");
@@ -874,7 +874,7 @@ var Controller = class {
     });
     document.getElementById("prettyModeCb").addEventListener("click", () => {
       this.view.prettyMode = this.view.prettyMode === 0 /* Draft */ ? 1 /* Beauty */ : 0 /* Draft */;
-      this.view.drawAll();
+      this.view.draw();
     });
     document.getElementById("traceModeCb").addEventListener("click", () => {
       this.view.traceMode = this.view.traceMode === 1 /* Yes */ ? 0 /* No */ : 1 /* Yes */;
@@ -894,7 +894,7 @@ var Controller = class {
           break;
         case "Delete":
           this.space.deleteSelected(this.createMode);
-          this.view.drawAll();
+          this.view.draw();
           break;
       }
     });
@@ -907,23 +907,53 @@ var Controller = class {
   setCurrentModelWithJson(jsonStr) {
     restoreSceneFromJson(jsonStr, this.space);
     this.timeMode = 0 /* Stop */;
-    this.view.drawAll();
+    this.view.draw();
   }
   addDataHandlers() {
     const sceneSelect = document.getElementById("sceneSelect");
     const sceneName = document.getElementById("sceneName");
     const saveSceneButton = document.getElementById("saveSceneButton");
     const removeSceneButton = document.getElementById("removeSceneButton");
-    const areaEl = document.getElementById("savedSceneText");
+    function fillSavedSelect() {
+      const keys = Object.keys(localStorage);
+      keys.sort();
+      sceneSelect.innerHTML = "";
+      keys.forEach((key) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = key;
+        sceneSelect.appendChild(option);
+      });
+    }
     saveSceneButton.addEventListener("click", () => {
-      areaEl.value = sceneToJson(this.space);
-    });
-    removeSceneButton.addEventListener("click", () => {
-      areaEl.value = "";
+      if (!sceneName.value)
+        return;
+      const script = this.getCurrentModelAsJson();
+      localStorage.setItem(sceneName.value, script);
+      fillSavedSelect();
     });
     sceneSelect.addEventListener("click", () => {
-      this.setCurrentModelWithJson(areaEl.value);
+      let key = sceneSelect.selectedOptions[0].value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        this.setCurrentModelWithJson(val);
+      } else {
+        alert("No script");
+      }
     });
+    removeSceneButton.addEventListener("click", () => {
+      let key = sceneName.value;
+      const val = localStorage.getItem(key);
+      if (val) {
+        localStorage.removeItem(key);
+        fillSavedSelect();
+        if (sceneSelect.options.length > 0) {
+          sceneSelect.dispatchEvent(new Event("change"));
+        }
+      }
+    });
+    fillSavedSelect();
+    this.view.draw();
   }
   //#region Mouse Handlers
   setBallHandlers() {
@@ -951,16 +981,16 @@ var Controller = class {
       if (ballVelo) {
         ballVelo.vx = (p.x - ballVelo.x) / glo.Kvelo;
         ballVelo.vy = (p.y - ballVelo.y) / glo.Kvelo;
-        this.view.drawAll();
+        this.view.draw();
         return;
       }
       if (ball) {
         ball.x = p.x + p0.x;
         ball.y = p.y + p0.y;
-        this.view.drawAll();
+        this.view.draw();
         return;
       }
-      this.view.drawAll();
+      this.view.draw();
       this.view.drawGrayCircle(p0, p);
     };
     doc.canvas.onmouseup = (e) => {
@@ -974,7 +1004,7 @@ var Controller = class {
           this.space.selBall = newBall;
         }
       }
-      this.view.drawAll();
+      this.view.draw();
       isMousePressed = false;
     };
   }
@@ -991,7 +1021,7 @@ var Controller = class {
       let p = cursorPoint(e);
       this._mousePos = p;
       if (p0) {
-        this.view.drawAll();
+        this.view.draw();
         this.view.drawGrayLine(p0, p);
       }
     };
@@ -1005,7 +1035,7 @@ var Controller = class {
         this.space.selLine = l;
       }
       p0 = null;
-      this.view.drawAll();
+      this.view.draw();
     };
   }
   setLinkHandlers() {
@@ -1017,7 +1047,7 @@ var Controller = class {
         const link2 = this.space.linkUnderPoint(p);
         if (link2) {
           this.space.selLink = link2;
-          this.view.drawAll();
+          this.view.draw();
           return;
         }
         return;
@@ -1030,7 +1060,7 @@ var Controller = class {
       this.space.addLink(link);
       this.space.selLink = link;
       lastClickedBall = null;
-      this.view.drawAll();
+      this.view.draw();
     };
     doc.canvas.onmousemove = (e) => {
       this._mousePos = cursorPoint(e);
@@ -1076,13 +1106,13 @@ var Controller = class {
     doc.canvas.width = w;
     doc.canvas2.height = h;
     doc.canvas2.width = w;
-    this.view.drawAll();
+    this.view.draw();
   }
   step() {
     glo.time++;
     this.space.balls.forEach((b) => b.move());
     this.space.collectDots();
-    this.view.drawAll();
+    this.view.draw();
     if (glo.time % 10 === 0) {
       this.view.showTimeAndEnergy();
     }
@@ -1095,6 +1125,11 @@ var space = new Space(ps.h, ps.w);
 ps.h = ps.w = void 0;
 Object.assign(glo, ps);
 var view = new View(space);
-new Controller(space, view);
-view.drawAll();
+var controller = new Controller(space, view);
+var KEY_PREFIX = "mech2d.";
+view.draw();
+export {
+  KEY_PREFIX,
+  controller
+};
 //# sourceMappingURL=main.js.map
