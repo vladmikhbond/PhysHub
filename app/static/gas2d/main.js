@@ -1689,7 +1689,7 @@ var Controller = class {
     this.time = 0;
     glo.strikes = 0;
     this.addHandlers();
-    this.addDataHandlers();
+    // this.addDataHandlers();
     this.setModelSize();
     this.createMode = 1 /* Gas */;
     document.getElementById("infoParams").dispatchEvent(new KeyboardEvent("keydown", {

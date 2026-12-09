@@ -486,7 +486,7 @@ var Controller = class {
     this.space = space2;
     this.view = view2;
     this.addHandlers();
-    this.addDataHandlers();
+    // this.addDataHandlers();
     this.initCanvases(space2.n, height);
   }
   initCanvases(w, h) {
@@ -693,10 +693,10 @@ var ps = getParams("infoParams");
 var space = new Space(ps.w, ps.ma, ps.k, ps.loss);
 var view = new View(space);
 var controller = new Controller(space, view, ps.h);
-var KEY_PREFIX = "wavrs1d.";
+var KEY_PREFIX = "waves1d.";
 view.draw();
-export {
-  KEY_PREFIX,
-  controller
-};
-//# sourceMappingURL=main.js.map
+// export {
+//   KEY_PREFIX,
+//   controller
+// };
+

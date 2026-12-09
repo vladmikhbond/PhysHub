@@ -828,7 +828,7 @@ var Controller = class {
     this.timeMode = 0 /* Stop */;
     this.createMode = 1 /* Ball */;
     this.addEventHandlers();
-    this.addDataHandlers();
+    // this.addDataHandlers();
   }
   addEventHandlers() {
     document.getElementById("infoParams").addEventListener("keydown", (e) => {
@@ -1128,8 +1128,8 @@ var view = new View(space);
 var controller = new Controller(space, view);
 var KEY_PREFIX = "mech2d.";
 view.draw();
-export {
-  KEY_PREFIX,
-  controller
-};
-//# sourceMappingURL=main.js.map
+// export {
+//   KEY_PREFIX,
+//   controller
+// };
+

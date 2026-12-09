@@ -794,7 +794,7 @@ var Controller = class {
     this.wireHandler = new WireHandler(this);
     this.infoHandler = new InfoHandler(this);
     this.addEventHandlers();
-    this.addDataHandlers();
+    // this.addDataHandlers();
     document.getElementById("infoParams").dispatchEvent(new KeyboardEvent("keydown", {
       key: "Enter",
       code: "Enter",
@@ -1214,10 +1214,10 @@ function rayCount(ch) {
 var space = new Space();
 var view = new View(space);
 var controller = new Controller(space, view);
-var KEY_PREFIX = "carno2d.";
+var KEY_PREFIX = "maxwell.";
 view.draw();
-export {
-  KEY_PREFIX,
-  controller
-};
-//# sourceMappingURL=main.js.map
+// export {
+//   KEY_PREFIX,
+//   controller
+// };
+

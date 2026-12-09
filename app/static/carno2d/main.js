@@ -1867,7 +1867,7 @@ var Controller = class {
     glo.strikes = 0;
     this.interpreter = new Interpreter(space2, view2, this);
     this.addHandlers();
-    this.addDataHandlers();
+    // this.addDataHandlers();
     this.addProcessHandlers();
     this.changeSpaceSize();
     view2.draw();
