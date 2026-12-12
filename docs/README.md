@@ -2,12 +2,12 @@
 
 FastAPI-сервіс для збереження сцен у SQLite.
 Користувачі автентифікуються через JWT; ключі та значення сцени належать окремому користувачу.
-
-## Клієнтські сторінки
-
-Клієнтські сторінки розміщені в `app/static/`.
 Домашня сторінка входу — `home.html`.
-Кожен розділ фізики в окремій папці: Carno2d, Gas2d, Maxwell, Mech2d, Waves1d, Waves2d.
+
+## Аплети
+
+Аплети присвячені розділам фізики і розміщені в папці `app/static/`.
+Кожен аплет в окремій папці: Carno2d, Gas2d, Maxwell, Mech2d, Waves1d, Waves2d.
 Структура папки
 
 - index.html
@@ -19,11 +19,13 @@ FastAPI-сервіс для збереження сцен у SQLite.
 
 Після входу сервер встановлює JWT у cookie `access_token` з атрибутом `HttpOnly`;
 токен не повертається JavaScript-коду й не зберігається у Web Storage.
-Окрема cookie `csrf_token` доступна клієнтському коду.
+Безпекова cookie `csrf_token` доступна клієнтському коду.
 Запити `PUT` і `DELETE` мають передавати її значення в заголовку `X-CSRF-Token`.
 Cookie мають `SameSite=Lax`;
 `AUTH_COOKIE_SECURE` за замовчуванням увімкнений, тому розгортання має використовувати HTTPS.
 Для локального запуску через HTTP встановіть змінну середовища `AUTH_COOKIE_SECURE=false`.
+
+Access token дійсний 90 хвилин.
 
 ## Розробка у VS Code Dev Container
 
@@ -97,6 +99,6 @@ curl -X PUT http://localhost:8000/data/settings \
   -d '{"theme":"dark","notifications":true}'
 ```
 
-Access token дійсний 90 хвилин.
+
 Не використовуйте `.env.example` секрет у production і не додавайте `.env` до системи контролю версій.
 Для production встановіть власний `JWT_SECRET_KEY` і залиште `AUTH_COOKIE_SECURE=true`.
