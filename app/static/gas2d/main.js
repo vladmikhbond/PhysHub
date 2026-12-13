@@ -758,7 +758,7 @@ var Space = class {
     this.clearBalls();
     this.clearLines();
     this.clearDevices();
-    this.givenHeat = this.takenHeat = 0;
+    this.N = this.givenHeat = this.takenHeat = 0;
   }
   //#region Balls
   addBall(ball) {
@@ -1254,34 +1254,6 @@ var View = class {
   //#endregion DOM
 };
 
-// src/model/Bomb.ts
-var Bomb = class {
-  n;
-  x1;
-  y1;
-  x2;
-  y2;
-  vx;
-  vy;
-  t;
-  r;
-  m;
-  c;
-  constructor(n, x1, y1, x2, y2, vx, vy, t, r, m, c) {
-    this.n = n;
-    this.x1 = x1;
-    this.x2 = x2;
-    this.y1 = y1;
-    this.y2 = y2;
-    this.vx = vx;
-    this.vy = vy;
-    this.t = t;
-    this.r = r;
-    this.m = m;
-    this.c = c;
-  }
-};
-
 // src/controller/Handlers.ts
 var Handler = class {
   currentX = 0;
@@ -1320,6 +1292,8 @@ var Handler = class {
     }
   }
   mouseup(e) {
+    this.isDrawing = false;
+    this.view.draw();
   }
   keydown(e) {
     switch (e.key) {
@@ -1360,6 +1334,34 @@ var Handler = class {
     this.space.selectLine(x, y);
     this.space.selectBall(x, y);
     this.space.selectDevice(x, y);
+  }
+};
+
+// src/model/Bomb.ts
+var Bomb = class {
+  n;
+  x1;
+  y1;
+  x2;
+  y2;
+  vx;
+  vy;
+  t;
+  r;
+  m;
+  c;
+  constructor(n, x1, y1, x2, y2, vx, vy, t, r, m, c) {
+    this.n = n;
+    this.x1 = x1;
+    this.x2 = x2;
+    this.y1 = y1;
+    this.y2 = y2;
+    this.vx = vx;
+    this.vy = vy;
+    this.t = t;
+    this.r = r;
+    this.m = m;
+    this.c = c;
   }
 };
 
@@ -1708,6 +1710,7 @@ var Controller = class {
     this._createMode = mode;
     switch (mode) {
       case 0 /* Info */:
+        this.switchHandlers(new Handler(this));
         inf.display = "inline";
         break;
       case 1 /* Gas */:
@@ -1760,6 +1763,13 @@ var Controller = class {
     });
     document.getElementById("helpButton").addEventListener("click", () => {
       window.open("help.html", "_blank")?.focus();
+    });
+    document.getElementById("clearButton").addEventListener("click", () => {
+      this.space.clear();
+      this.stop();
+      this.time = 0;
+      this.view.draw();
+      this.view.showTimeAndInfo(this.time);
     });
     document.getElementById("visRange").addEventListener("change", (e) => {
       const proc = [1, 2, 5, 10, 25, 50, 100];
@@ -1869,4 +1879,4 @@ var KEY_PREFIX = "gas2d.";
 //   KEY_PREFIX,
 //   controller
 // };
-
+// //# sourceMappingURL=main.js.map

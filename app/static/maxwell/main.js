@@ -551,6 +551,10 @@ var Space = class {
   selectedWire = null;
   constructor() {
   }
+  clear() {
+    this.charges = [];
+    this.wires = [];
+  }
   step() {
     for (let ch of this.charges) {
       if (ch.fixed)
@@ -793,7 +797,7 @@ var Controller = class {
     this.chargeHandler = new ChargeHandler(this);
     this.wireHandler = new WireHandler(this);
     this.infoHandler = new InfoHandler(this);
-    this.addEventHandlers();
+    this.addHandlers();
     // this.addDataHandlers();
     document.getElementById("infoParams").dispatchEvent(new KeyboardEvent("keydown", {
       key: "Enter",
@@ -857,7 +861,7 @@ var Controller = class {
     doc.canvas.onkeydown = (e) => handler.keydown(e);
   }
   //#endregion CreateMode
-  addEventHandlers() {
+  addHandlers() {
     document.getElementById("infoParams").addEventListener("keydown", (e) => {
       if (e.key == "Enter") {
         const params = getParams("infoParams");
@@ -931,6 +935,11 @@ var Controller = class {
           sessionStorage.setItem(KEY, val);
         }
       }
+    });
+    document.getElementById("clearButton").addEventListener("click", () => {
+      this.stop();
+      this.space.clear();
+      this.view.draw();
     });
     document.getElementById("helpButton").addEventListener("click", () => {
       window.open("help.html", "_blank")?.focus();
@@ -1220,4 +1229,4 @@ view.draw();
 //   KEY_PREFIX,
 //   controller
 // };
-
+// //# sourceMappingURL=main.js.map

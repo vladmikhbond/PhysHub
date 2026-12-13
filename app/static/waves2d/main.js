@@ -94,6 +94,18 @@ var Space = class {
       }
     }
   }
+  clear() {
+    this.oscillators = [];
+    this.receivers = [];
+    this.bars = [];
+    for (let i = 0; i < this.size; i++) {
+      for (let j = 0; j < this.size; j++) {
+        this.nodes[i][j].is_stone = false;
+        this.nodes[i][j].v = 0;
+        this.nodes[i][j].z = 0;
+      }
+    }
+  }
   getOscillatorAt(r, c) {
     for (const osc of this.oscillators) {
       if (Math.abs(osc.r - r) < 3 && Math.abs(osc.c - c) < 3) {
@@ -27403,23 +27415,25 @@ var Controller = class {
   constructor() {
     const ps = getParams("infoParams");
     this.space = new Space(ps.size, ps.k, ps.loss);
-    this.addOtherListeners();
-    this.addMouseListeners(canvas2d2);
+    this.addHandlers();
+    this.addMouseHandlers(canvas2d2);
     // this.addDataHandlers();
     this.initCanvases();
+    document.getElementById("infoParams").dispatchEvent(new Event("change"));
+    document.getElementById("oscilParams").dispatchEvent(new Event("change"));
+    document.getElementById("receiverParams").dispatchEvent(new Event("change"));
+    document.getElementById("mode").dispatchEvent(new Event("change"));
   }
   get mode() {
     switch (modeElement.value) {
       case "Osc":
         return 1 /* Osc */;
       case "Sto":
-        return 4 /* Sto */;
-      case "Mon":
-        return 2 /* Mon */;
+        return 3 /* Sto */;
       case "Rec":
-        return 3 /* Rec */;
+        return 2 /* Rec */;
       case "Del":
-        return 5 /* Del */;
+        return 4 /* Del */;
       default:
         return 0 /* Inf */;
     }
@@ -27489,10 +27503,12 @@ var Controller = class {
     fillSavedSelect();
   }
   //#region other listeners
-  addOtherListeners() {
+  addHandlers() {
     document.getElementById("runButton").addEventListener("click", () => {
-      if (this.timer) this.stop();
-      else this.run();
+      if (this.timer)
+        this.stop();
+      else
+        this.run();
     });
     document.getElementById("dButton").addEventListener("click", (e) => {
       if (this.viewMode == 0 /* Two */) {
@@ -27512,6 +27528,13 @@ var Controller = class {
     document.getElementById("helpButton").addEventListener("click", () => {
       window.open("help.html", "_blank")?.focus();
     });
+    document.getElementById("clearButton").addEventListener("click", () => {
+      this.space.clear();
+      show(this.space);
+      this.stop();
+      this.space.time = 0;
+      this.showTimeAndEnergy();
+    });
     document.getElementById("zScale").addEventListener("change", (e) => {
       zScale = +e.target.value;
       show(this.space);
@@ -27520,17 +27543,17 @@ var Controller = class {
     document.getElementById("mode").addEventListener("change", (e) => {
       let infoParams = document.getElementById("infoParams").style;
       let oscilParams = document.getElementById("oscilParams").style;
-      let recieverParams = document.getElementById("recieverParams").style;
-      infoParams.display = oscilParams.display = recieverParams.display = "none";
+      let receiverParams = document.getElementById("receiverParams").style;
+      infoParams.display = oscilParams.display = receiverParams.display = "none";
       switch (this.mode) {
         case 0 /* Inf */:
           infoParams.display = "inline";
           break;
-        case (1 /* Osc */, 2 /* Mon */):
+        case 1 /* Osc */:
           oscilParams.display = "inline";
           break;
-        case 3 /* Rec */:
-          recieverParams.display = "inline";
+        case 2 /* Rec */:
+          receiverParams.display = "inline";
           break;
       }
     });
@@ -27564,7 +27587,7 @@ var Controller = class {
     this.space.step();
     show(this.space);
     if (this.space.time % 10 == 0) {
-      timeElement.innerHTML = `T=${this.space.time} &nbsp;&nbsp; E=${this.space.energy().toFixed(4)}`;
+      this.showTimeAndEnergy();
     }
   }
   stop() {
@@ -27579,9 +27602,12 @@ var Controller = class {
       this.step();
     }, 1);
   }
+  showTimeAndEnergy() {
+    timeElement.innerHTML = `T=${this.space.time} &nbsp;&nbsp; E=${this.space.energy().toFixed(4)}`;
+  }
   //#endregion otner listeners
   //#region mouse listeners
-  addMouseListeners(canvas) {
+  addMouseHandlers(canvas) {
     const scale = 2;
     let x0 = 0, y0 = 0, mousedown = false;
     canvas.addEventListener("mousedown", (e) => {
@@ -27599,7 +27625,7 @@ var Controller = class {
         if (this.viewMode == 1 /* Three */) {
           clearCanvas2d();
         }
-        if (this.mode == 5 /* Del */) {
+        if (this.mode == 4 /* Del */) {
           grayRect2d(c0, r0, c, r);
         } else {
           grayLine2d(c0, r0, c, r);
@@ -27623,17 +27649,16 @@ var Controller = class {
       mousedown = false;
       switch (this.mode) {
         case 1 /* Osc */:
-        case 2 /* Mon */:
           this.addOscillators(r0, c0, r1, c1);
           break;
-        case 4 /* Sto */:
+        case 3 /* Sto */:
           this.addBars(r0, c0, r1, c1);
           break;
-        case 3 /* Rec */:
+        case 2 /* Rec */:
           const ps = getParams("receiverParams");
           this.addReceivers(r0, c0, r1, c1, ps.loss);
           break;
-        case 5 /* Del */:
+        case 4 /* Del */:
           this.space.DeleteInRect(r0, c0, r1, c1);
           break;
       }
@@ -27702,14 +27727,14 @@ var KEY_PREFIX = "waves2d.";
 //   KEY_PREFIX,
 //   controller
 // };
-/*! Bundled license information:
+// /*! Bundled license information:
 
-three/build/three.core.js:
-three/build/three.module.js:
-  (**
-   * @license
-   * Copyright 2010-2026 Three.js Authors
-   * SPDX-License-Identifier: MIT
-   *)
-*/
-
+// three/build/three.core.js:
+// three/build/three.module.js:
+//   (**
+//    * @license
+//    * Copyright 2010-2026 Three.js Authors
+//    * SPDX-License-Identifier: MIT
+//    *)
+// */
+// //# sourceMappingURL=main.js.map

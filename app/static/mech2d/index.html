@@ -25,12 +25,12 @@
               <option value="Link">Link</option>
           </select>   
 
-          <input id="infoParams" type="text" value="w: 1024, h: 700, K: 0.5, W: 0.5, Wk: 0.95, Vis: 0, g: 0.005" style="display: none;">
+          <input id="infoParams" type="text" value="w: 600, h: 600, K: 0.5, W: 0.5, Wk: 0.95, Vis: 0, g: 0.005" style="display: none;">
           <input id="ballParams" type="text" value="st: 0, m: 1" style="display: inline;" >
           <input id="lineParams" type="text" value="" style="display: none;">
           <input id="linkParams" type="text" value="t: 0" style="display: none;">
 
-          <button id="runButton" class="command emoji-font" title="Play-Pause">🕓</button>
+          <button id="runButton" class="command emoji-font" title="Start-Stop">🕓</button>
           
       </section>
       <!------------------ top panel 2 ---------------->      
@@ -41,7 +41,10 @@
           <label> Trace
             <input id="traceModeCb" type="checkbox" title="trace mode"> 
           </label> 
-          <button id="helpButton" title="Help" class="command emoji-font">❓</button>          
+          <div>
+            <button id="clearButton" title="Clear Space" class="emoji-font">C</button>     
+            <button id="helpButton" title="Help" class="emoji-font">❓</button>          
+          </div>
       </section>
 
       <!-- ------------------canvases------------------  -->

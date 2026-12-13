@@ -231,6 +231,15 @@ var Space = class _Space {
   constructor(w, h) {
     this.setSize(w, h);
   }
+  clear() {
+    this.balls = [];
+    this.lines = [];
+    this.border = [];
+    this.links = [];
+    this.selBall = null;
+    this.selLine = null;
+    this.selLink = null;
+  }
   setSize(w, h) {
     this.width = w;
     this.height = h;
@@ -846,6 +855,13 @@ var Controller = class {
     document.getElementById("helpButton").addEventListener("click", () => {
       window.open("help.html", "_blank")?.focus();
     });
+    document.getElementById("clearButton").addEventListener("click", () => {
+      this.space.clear();
+      this.timeMode = 0 /* Stop */;
+      glo.time = 0;
+      this.view.draw();
+      this.view.showTimeAndEnergy();
+    });
     document.getElementById("createMode").addEventListener("change", (e) => {
       let str = e.target.value;
       const key = str;
@@ -1132,4 +1148,4 @@ view.draw();
 //   KEY_PREFIX,
 //   controller
 // };
-
+// //# sourceMappingURL=main.js.map

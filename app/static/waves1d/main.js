@@ -106,6 +106,16 @@ var Space = class {
     let i = this.nodes.length / 2 | 0;
     return this.nodes[i].loss;
   }
+  clear() {
+    this.oscillators = [];
+    this.receivers = [];
+    this.time = 0;
+    for (let i = 0; i < this.n; i++) {
+      this.nodes[i].is_stone = false;
+      this.nodes[i].v = 0;
+      this.nodes[i].u = 0;
+    }
+  }
   getOscillatorAt(n) {
     for (const osc of this.oscillators) {
       if (Math.abs(osc.i - n) < 3) {
@@ -488,6 +498,10 @@ var Controller = class {
     this.addHandlers();
     // this.addDataHandlers();
     this.initCanvases(space2.n, height);
+    document.getElementById("infoParams").dispatchEvent(new Event("change"));
+    document.getElementById("oscilParams").dispatchEvent(new Event("change"));
+    document.getElementById("receiverParams").dispatchEvent(new Event("change"));
+    document.getElementById("mode").dispatchEvent(new Event("change"));
   }
   initCanvases(w, h) {
     document.documentElement.style.setProperty("--canvas-width", w + "px");
@@ -506,6 +520,12 @@ var Controller = class {
         this.stop();
       else
         this.run();
+    });
+    document.getElementById("clearButton").addEventListener("click", () => {
+      this.stop();
+      this.space.clear();
+      this.view.draw();
+      this.view.showTimeAndEnergy();
     });
     document.addEventListener("keydown", (e) => {
       if (e.key == "s" || e.key == "\u0456") {
@@ -699,4 +719,4 @@ view.draw();
 //   KEY_PREFIX,
 //   controller
 // };
-
+// //# sourceMappingURL=main.js.map
